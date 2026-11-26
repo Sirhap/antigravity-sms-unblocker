@@ -1,0 +1,26 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Environment & credentials (never commit)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.token
+
+# Build / Release artifacts
+dist/
+*.zip
+*.crx
+*.xpi
+
+# Logs & temp
+*.log
+npm-debug.log*
+node_modules/

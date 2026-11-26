@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Google QR SMS Helper - Browser Test Runner</title>
+</head>
+<body>
+  <pre id="output">RUNNING</pre>
+  <script src="../parser.js"></script>
+  <script src="../url_helper.js"></script>
+  <script src="./harness.js"></script>
+  <script>
+    (async function () {
+      const out = document.getElementById("output");
+      const bgCode = await (await fetch("../background.js")).text();
+
+      async function loadBackgroundBrowser(initialSpoof, fetchImpl) {
+        let rules = [];
+        const stored = { spoofEnabled: Boolean(initialSpoof) };
+        const listeners = {};
+        const chromeMock = {
+          storage: {
+            local: {
+              get: async key => ({ [key]: stored[key] }),
+              set: async obj => Object.assign(stored, obj)
+            }
+          },
+          declarativeNetRequest: {
+            updateDynamicRules: async ({ removeRuleIds, addRules }) => {
+              rules = rules.filter(r => !removeRuleIds.includes(r.id)).concat(addRules || []);
+            }
+          },
+          runtime: {
+            onInstalled: { addListener() {} },
+            onStartup: { addListener() {} },
+            onMessage: { addListener(fn) { listeners.message = fn; } }
+          }
+        };
+        const fn = new Function(
+          "chrome",
+          "fetch",
+          "importScripts",
+          "QRParser",
+          bgCode
+        );
+        fn(chromeMock, fetchImpl, function () {}, window.QRParser);
+        await new Promise(r => setTimeout(r, 20));
+        return { listeners, stored, getRules: () => rules };
+      }
+
+      try {
+        const summary = await window.QRTestHarness.runAllTests({
+          QRParser: window.QRParser,
+          QRUrlHelper: window.QRUrlHelper,
+          loadBackground: loadBackgroundBrowser
+        });
+        const lines = summary.results.map(
+          r => (r.ok ? "PASS  " : "FAIL  ") + r.name + (r.detail ? " -> " + r.detail : "")
+        );
+        lines.push("");
+        lines.push(summary.passed + " passed, " + summary.failed + " failed");
+        out.textContent = lines.join("\n");
+      } catch (e) {
+        out.textContent = "ERROR: " + (e && e.stack ? e.stack : String(e));
+      }
+    })();
+  </script>
+</body>
+</html>
