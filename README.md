@@ -63,11 +63,14 @@ Then open `chrome://extensions/`, enable **Developer mode**, and click **Load un
 
    ![Cloud Shell Verify](./assets/cloud-shell-verify.png)
 
+   ![Antigravity SMS Unblocker Floating Panel on Cloud Shell](./assets/demo.png)
+
 3. On the QR verification page (`/v3/signin/challenge/iap/qrcode`), wait for the QR code to render and click **`⚡ Hạ cấp sang SMS 6 số`** (or paste `g.co/verify/...` under manual input if auto-scan fails).
-   > [!TIP]
-   > If Google already shows **Verify your phone number** directly beneath **Scan QR code**, you can select it without needing the downgrade button.
 4. Choose **Text message (SMS)** (or click **`⚡ Chọn nhanh SMS & Tiếp tục`** on the panel), enter your phone number, and submit the 6-digit OTP code.
 5. Click **`Khôi phục UA gốc (Desktop)`** if still on a verification tab, then return to Antigravity / your tool and sign in again.
+
+> [!TIP]
+> If Google already shows **Verify your phone number** directly beneath **Scan QR code**, you can select it without needing the downgrade button.
 
 ---
 

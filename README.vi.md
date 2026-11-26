@@ -63,11 +63,14 @@ Sau đó mở `chrome://extensions/` → bật **Developer mode** → bấm **Lo
 
    ![Cloud Shell Verify](./assets/cloud-shell-verify.png)
 
+   ![Bảng nổi Google QR SMS Helper v2.0 trên Cloud Shell](./assets/demo.png)
+
 3. Khi chuyển sang trang mã QR (`/v3/signin/challenge/iap/qrcode`), đợi mã QR hiện rõ rồi bấm **`⚡ Hạ cấp sang SMS 6 số`** (nếu không tự quét được, mở **`Nhập link QR thủ công / Nâng cao`** để dán link `g.co/verify/...`).
-   > [!TIP]
-   > Nếu Google đã hiển thị sẵn tùy chọn **Verify your phone number** ngay bên dưới **Scan QR code**, bạn có thể chọn trực tiếp dòng đó mà không cần bấm hạ cấp.
 4. Chọn **Text message (SMS)** (hoặc bấm **`⚡ Chọn nhanh SMS & Tiếp tục`** trên bảng nổi), nhập số điện thoại và mã OTP 6 chữ số.
 5. Bấm **`Khôi phục UA gốc (Desktop)`** (nếu vẫn còn ở tab xác minh), rồi quay lại Antigravity / công cụ của bạn để đăng nhập lại.
+
+> [!TIP]
+> Nếu Google đã hiển thị sẵn tùy chọn **Verify your phone number** ngay bên dưới **Scan QR code**, bạn có thể chọn trực tiếp dòng đó mà không cần bấm hạ cấp.
 
 ---
 
