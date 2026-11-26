@@ -14,14 +14,22 @@
       const out = document.getElementById("output");
       const bgCode = await (await fetch("../background.js")).text();
 
-      async function loadBackgroundBrowser(initialSpoof, fetchImpl) {
+      async function loadBackgroundBrowser(initialState, fetchImpl) {
         let rules = [];
-        const stored = { spoofEnabled: Boolean(initialSpoof) };
+        const stored =
+          initialState && typeof initialState === "object"
+            ? Object.assign({}, initialState)
+            : { spoofEnabled: Boolean(initialState), spoofEnabledAt: initialState ? Date.now() : 0 };
         const listeners = {};
         const chromeMock = {
           storage: {
             local: {
-              get: async key => ({ [key]: stored[key] }),
+              get: async keys => {
+                const out = {};
+                const list = Array.isArray(keys) ? keys : [keys];
+                list.forEach(k => { out[k] = stored[k]; });
+                return out;
+              },
               set: async obj => Object.assign(stored, obj)
             }
           },

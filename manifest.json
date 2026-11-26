@@ -1,12 +1,16 @@
 {
   "manifest_version": 3,
-  "name": "Antigravity SMS Unblocker (Google QR to SMS v2.0)",
-  "version": "2.0.0",
+  "name": "Antigravity SMS Unblocker (Google QR to SMS v2.0.1)",
+  "version": "2.0.1",
   "description": "Downgrade Google cross-device QR verification to 6-digit SMS verification with on-demand scoped UA spoofing, resilient token parsing, SPA remounting, and structured diagnostics.",
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
-    "scripting",
     "storage"
   ],
   "host_permissions": [
@@ -17,6 +21,9 @@
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Mở lại bảng Google QR SMS Helper"
   },
   "content_scripts": [
     {
@@ -33,7 +40,8 @@
     {
       "matches": [
         "https://accounts.google.com/*",
-        "https://console.cloud.google.com/*"
+        "https://console.cloud.google.com/*",
+        "https://myaccount.google.com/*"
       ],
       "js": [
         "url_helper.js",

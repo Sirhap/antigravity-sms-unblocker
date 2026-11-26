@@ -16,6 +16,7 @@
   let panel = null;
   let headerTitleEl = null;
   let foldBtn = null;
+  let closeBtn = null;
   let bodyEl = null;
   let statusEl = null;
   let spoofBadgeEl = null;
@@ -32,19 +33,23 @@
   let lastForceTarget = "";
   let consolePollTimer = null;
   let focusedPhoneOnce = false;
+  let domObserver = null;
+  let domMutDebounce = null;
+  let cleanupAttempted = false;
+  let lastSigninCheckedKey = "";
 
   function detectMode() {
     const host = location.hostname;
     const path = location.pathname;
+    if (host === "myaccount.google.com") return "account_cleanup";
     if (host === "console.cloud.google.com") return "cloud";
     if (host === "accounts.google.com") {
       if (path.indexOf("/challenge/iap/qrcode") !== -1) return "qr";
-      if (
-        path.indexOf("/uplevelingstep/") !== -1 ||
-        path.indexOf("/challenge/iap") !== -1 ||
-        path.indexOf("/v3/signin/") !== -1
-      ) {
+      if (path.indexOf("/uplevelingstep/") !== -1 || path.indexOf("/challenge/iap") !== -1) {
         return "flow";
+      }
+      if (path.indexOf("/v3/signin/") !== -1) {
+        return "signin_check";
       }
     }
     return "";
@@ -87,7 +92,7 @@
     handle.style.userSelect = "none";
 
     handle.addEventListener("pointerdown", event => {
-      if (event.button !== 0 || event.target === foldBtn) return;
+      if (event.button !== 0 || event.target === foldBtn || event.target === closeBtn) return;
       const rect = el.getBoundingClientRect();
       el.style.left = rect.left + "px";
       el.style.top = rect.top + "px";
@@ -190,20 +195,39 @@
       "display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:13px;";
 
     headerTitleEl = document.createElement("span");
-    headerTitleEl.textContent = "⚡ Google QR SMS Helper v2.0";
+    headerTitleEl.textContent = "⚡ Google QR SMS Helper v2.0.1";
     header.appendChild(headerTitleEl);
+
+    const headerBtns = document.createElement("div");
+    headerBtns.style.cssText = "display:flex;align-items:center;gap:4px;flex-shrink:0;";
 
     foldBtn = document.createElement("button");
     foldBtn.type = "button";
     foldBtn.textContent = "−";
     foldBtn.title = "Thu gọn / Mở rộng";
     foldBtn.style.cssText =
-      "background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:15px;line-height:1;flex-shrink:0;";
+      "background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:15px;line-height:1;";
     foldBtn.onclick = () => {
       collapsed = !collapsed;
       applyCollapse();
     };
-    header.appendChild(foldBtn);
+
+    closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.textContent = "×";
+    closeBtn.title = "Đóng bảng trong tab này";
+    closeBtn.style.cssText =
+      "background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:4px;width:22px;height:22px;cursor:pointer;font-size:15px;line-height:1;";
+    closeBtn.onclick = () => {
+      try {
+        sessionStorage.setItem("qr_sms_dismissed_" + currentMode, "1");
+      } catch (_) {}
+      removePanel();
+    };
+
+    headerBtns.appendChild(foldBtn);
+    headerBtns.appendChild(closeBtn);
+    header.appendChild(headerBtns);
     panel.appendChild(header);
     makeDraggable(panel, header);
 
@@ -309,7 +333,7 @@
     };
 
     configureForMode(mode);
-    collapsed = mode === "flow";
+    collapsed = mode === "flow" || mode === "signin_check";
     applyCollapse();
 
     (document.body || document.documentElement).appendChild(panel);
@@ -348,6 +372,8 @@
     } else if (mode === "flow") {
       mainBtn.style.display = "none";
       setupFlowHelpers();
+    } else if (mode === "signin_check") {
+      mainBtn.style.display = "none";
     }
   }
 
@@ -563,7 +589,10 @@
       mainBtn.textContent = "Đang xử lý...";
 
       const qrUrl = overrideUrl || (await extractQrUrlFromPage());
-      const pageTl = QRUrlHelper.extractPageTl(location.href, document.documentElement.innerHTML);
+      let pageTl = QRUrlHelper.extractPageTl(location.href, "");
+      if (!pageTl) {
+        pageTl = QRUrlHelper.extractPageTl(location.href, document.documentElement.innerHTML);
+      }
       setStatus("Đã lấy link QR, đang gửi yêu cầu hạ cấp [3,null,4]...");
 
       const res = await sendMessageSafe({
@@ -627,19 +656,81 @@
     }
   }
 
-  function ensurePanel() {
+  function removePanel() {
+    if (panel) {
+      panel.remove();
+      panel = null;
+    }
+    currentMode = "";
+    currentUrlKey = "";
+  }
+
+  function handleAccountCleanup() {
+    if (cleanupAttempted) return;
+    cleanupAttempted = true;
+    sendMessageSafe({ action: "getState" })
+      .then(state => {
+        if (state && state.spoofEnabled) {
+          return sendMessageSafe({ action: "setSpoof", enabled: false });
+        }
+      })
+      .catch(() => {});
+  }
+
+  function isDismissedInTab(mode) {
+    try {
+      return sessionStorage.getItem("qr_sms_dismissed_" + mode) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function ensurePanel(fromMutation) {
     const mode = detectMode();
     if (!mode) {
-      if (panel) {
-        panel.remove();
-        panel = null;
-        currentMode = "";
-        currentUrlKey = "";
-      }
+      removePanel();
+      return;
+    }
+    if (mode === "account_cleanup") {
+      removePanel();
+      currentMode = "account_cleanup";
+      currentUrlKey = location.pathname + location.search;
+      handleAccountCleanup();
+      return;
+    }
+    if (isDismissedInTab(mode)) {
+      removePanel();
+      currentMode = mode;
+      currentUrlKey = location.pathname + location.search;
       return;
     }
 
     const urlKey = location.pathname + location.search;
+    if (mode === "signin_check") {
+      if (urlKey === lastSigninCheckedKey && !panel) return;
+      lastSigninCheckedKey = urlKey;
+      currentMode = "signin_check";
+      currentUrlKey = urlKey;
+      // On normal Google Sign-In, stay invisible unless mobile UA spoof is actively enabled
+      sendMessageSafe({ action: "getState" })
+        .then(state => {
+          if (detectMode() !== "signin_check") return;
+          if (!state || !state.spoofEnabled) {
+            removePanel();
+            currentMode = "signin_check";
+            currentUrlKey = urlKey;
+            return;
+          }
+          if (!panel || !panel.isConnected) {
+            currentMode = mode;
+            currentUrlKey = urlKey;
+            buildPanel(mode);
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
     if (!panel || !panel.isConnected) {
       if (panel) panel.remove();
       currentMode = mode;
@@ -655,33 +746,73 @@
       collapsed = mode === "flow";
       applyCollapse();
       refreshSpoofBadge();
-    } else if (mode === "flow") {
+    } else if (mode === "flow" && fromMutation) {
       setupFlowHelpers();
     }
   }
 
-  function installSpaHooks() {
+  function installObservers() {
     if (window.__qrSmsSpaHooked) return;
     window.__qrSmsSpaHooked = true;
     const wrapHistory = method => {
       const orig = history[method];
       history[method] = function () {
         const ret = orig.apply(this, arguments);
-        setTimeout(ensurePanel, 50);
+        setTimeout(() => ensurePanel(false), 50);
         return ret;
       };
     };
     wrapHistory("pushState");
     wrapHistory("replaceState");
-    window.addEventListener("popstate", () => setTimeout(ensurePanel, 50));
-    window.addEventListener("hashchange", () => setTimeout(ensurePanel, 50));
+    window.addEventListener("popstate", () => setTimeout(() => ensurePanel(false), 50));
+    window.addEventListener("hashchange", () => setTimeout(() => ensurePanel(false), 50));
+
+    if (typeof MutationObserver !== "undefined" && document.documentElement) {
+      domObserver = new MutationObserver(() => {
+        if (domMutDebounce) return;
+        domMutDebounce = setTimeout(() => {
+          domMutDebounce = null;
+          const m = detectMode();
+          const urlKey = location.pathname + location.search;
+          if (m === "flow" || (panel && !panel.isConnected) || urlKey !== currentUrlKey) {
+            ensurePanel(true);
+          }
+        }, 300);
+      });
+      domObserver.observe(document.documentElement, { childList: true, subtree: true });
+    }
   }
 
-  installSpaHooks();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", ensurePanel, { once: true });
-  } else {
-    ensurePanel();
+  if (chrome && chrome.runtime && chrome.runtime.onMessage) {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (msg && msg.action === "reopenPanel") {
+        try {
+          ["cloud", "qr", "flow", "signin_check"].forEach(m => {
+            sessionStorage.removeItem("qr_sms_dismissed_" + m);
+          });
+        } catch (_) {}
+        lastSigninCheckedKey = "";
+        collapsed = false;
+        ensurePanel(false);
+        if (panel) applyCollapse();
+        sendResponse({ ok: true });
+      }
+    });
   }
-  setInterval(ensurePanel, 1000);
+
+  installObservers();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => ensurePanel(false), { once: true });
+  } else {
+    ensurePanel(false);
+  }
+  setInterval(() => {
+    const mode = detectMode();
+    if (!mode || mode === "account_cleanup") return;
+    const urlKey = location.pathname + location.search;
+    if (mode === "signin_check" && urlKey === currentUrlKey) return;
+    if (!panel || !panel.isConnected || urlKey !== currentUrlKey) {
+      ensurePanel(false);
+    }
+  }, 2000);
 })();

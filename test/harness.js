@@ -202,6 +202,18 @@
       JSON.stringify(noFbRes)
     );
 
+    // 15-minute TTL auto-expiry test
+    const expiredBg = await loadBackground(
+      { spoofEnabled: true, spoofEnabledAt: Date.now() - 16 * 60 * 1000 },
+      mockFetch
+    );
+    const expiredState = await sendMessage(expiredBg.listeners, { action: "getState" });
+    check(
+      "background: expired spoof TTL auto-resets to false",
+      expiredState.spoofEnabled === false && expiredBg.getRules().length === 0,
+      JSON.stringify(expiredState)
+    );
+
     return { passed, failed, results };
   }
 
@@ -215,14 +227,22 @@
       const QRParser = require(path.join(rootDir, "parser.js"));
       const QRUrlHelper = require(path.join(rootDir, "url_helper.js"));
 
-      async function loadBackgroundNode(initialSpoof, fetchImpl) {
+      async function loadBackgroundNode(initialState, fetchImpl) {
         let rules = [];
-        const stored = { spoofEnabled: Boolean(initialSpoof) };
+        const stored =
+          initialState && typeof initialState === "object"
+            ? Object.assign({}, initialState)
+            : { spoofEnabled: Boolean(initialState), spoofEnabledAt: initialState ? Date.now() : 0 };
         const listeners = {};
         const chromeMock = {
           storage: {
             local: {
-              get: async key => ({ [key]: stored[key] }),
+              get: async keys => {
+                const out = {};
+                const list = Array.isArray(keys) ? keys : [keys];
+                list.forEach(k => { out[k] = stored[k]; });
+                return out;
+              },
               set: async obj => Object.assign(stored, obj)
             }
           },

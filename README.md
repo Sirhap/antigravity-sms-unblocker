@@ -6,7 +6,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Manifest-V3-1a73e8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
-  <img src="https://img.shields.io/badge/Version-2.0.0-34a853?style=flat-square" alt="Version 2.0.0" />
+  <img src="https://img.shields.io/badge/Version-2.0.1-34a853?style=flat-square" alt="Version 2.0.1" />
   <img src="https://img.shields.io/badge/License-MIT-fbbc04?style=flat-square" alt="MIT License" />
   <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Brave-ea4335?style=flat-square" alt="Platform" />
 </p>
@@ -25,11 +25,11 @@ When signing into Google developer tools (such as **Antigravity** or **Gemini CL
 
 **Antigravity SMS Unblocker** is a zero-build Manifest V3 browser extension built on the core fallback mechanism of [`havenicec/google-qr-sms-helper`](https://github.com/havenicec/google-qr-sms-helper), consolidating community fixes into one stable release.
 
-### Key Fixes & Improvements (v2.0.0)
+### Key Fixes & Improvements (v2.0.1)
 
 | Improvement | Source | What It Solves |
 | --- | --- | --- |
-| **On-demand scoped UA spoofing** | `lorenzozanee` (PR #13), `giauphan` | Keeps normal Google Sign-In untouched (*"This browser or app may not be secure"*), auto-rolls back on errors, and adds a **Restore Desktop UA** button. |
+| **On-demand scoped UA spoofing & auto-reset** | `lorenzozanee` (PR #13), `giauphan` | Keeps normal Google Sign-In untouched (*"This browser or app may not be secure"*), auto-rolls back on errors, auto-clears on `myaccount.google.com` or after 15 min TTL, and provides a **Restore Desktop UA** button. |
 | **Complete endpoint DNR rules** | `giauphan` (PR #7) | Covers `/uplevelingstep/*`, `/_/IdvUplevelingUi/*`, **`/_/AalUplevelingUi/*`**, `/devicephoneverification/*`, and `/v3/signin/challenge/iap*idv_xdevice=1*`, stripping all 11 `Sec-CH-UA*` headers. |
 | **Resilient token & UUID parser** | `wplleo`, `giauphan`, `davidzhang12138` | Decodes HTML/JS escapes before matching `SNlM0e`, `Qzxixc`, `TL`, and `plt`; detects expired QR sessions (`ds:0 error [9]`); generates UUID v4 fallback if omitted by `/consent`. |
 | **SPA-aware & flexible UI** | `davidzhang12138`, `wplleo`, `Dgkncn` | Auto-remounts on SPA route changes, draggable & collapsible panel, SVG QR scanning, manual `g.co/verify/...` input, multilingual `Verify` polling, and redacted diagnostics export. |
@@ -40,7 +40,7 @@ When signing into Google developer tools (such as **Antigravity** or **Gemini CL
 ## Installation
 
 ### Option 1: Release ZIP (Recommended)
-1. Download `antigravity-sms-unblocker-v2.0.0.zip` from **[Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases)** and extract it to a permanent folder.
+1. Download `antigravity-sms-unblocker-v2.0.1.zip` from **[Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases)** and extract it to a permanent folder.
 2. Open `chrome://extensions/` in Chrome, Edge, or Brave.
 3. Enable **Developer mode** (top-right).
 4. Click **Load unpacked** and select the extracted folder.
@@ -71,6 +71,8 @@ Then open `chrome://extensions/`, enable **Developer mode**, and click **Load un
 
 > [!TIP]
 > If Google already shows **Verify your phone number** directly beneath **Scan QR code**, you can select it without needing the downgrade button.
+
+![Choose a way to verify](./assets/demo-2.png)
 
 ---
 

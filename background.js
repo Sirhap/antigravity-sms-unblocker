@@ -30,6 +30,7 @@ const CLIENT_HINT_HEADERS = [
 const SCOPED_RESOURCE_TYPES = ["main_frame", "sub_frame", "xmlhttprequest", "other"];
 const RULE_IDS = [1, 2, 3, 4, 5];
 const FETCH_TIMEOUT_MS = 15000;
+const SPOOF_TTL_MS = 15 * 60 * 1000;
 
 function uaRule(id, priority, ua, urlFilter) {
   return {
@@ -61,17 +62,27 @@ function buildRules() {
 
 async function applySpoof(enabled) {
   const nextState = Boolean(enabled);
-  await chrome.storage.local.set({ spoofEnabled: nextState });
+  await chrome.storage.local.set({
+    spoofEnabled: nextState,
+    spoofEnabledAt: nextState ? Date.now() : 0
+  });
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: RULE_IDS,
     addRules: nextState ? buildRules() : []
   });
 }
 
+async function isSpoofExpired(savedState) {
+  if (!savedState || !savedState.spoofEnabled) return false;
+  const enabledAt = Number(savedState.spoofEnabledAt || 0);
+  return enabledAt > 0 && Date.now() - enabledAt > SPOOF_TTL_MS;
+}
+
 async function restoreSpoofState() {
   try {
-    const { spoofEnabled } = await chrome.storage.local.get("spoofEnabled");
-    await applySpoof(Boolean(spoofEnabled));
+    const saved = await chrome.storage.local.get(["spoofEnabled", "spoofEnabledAt"]);
+    const active = Boolean(saved && saved.spoofEnabled) && !(await isSpoofExpired(saved));
+    await applySpoof(active);
   } catch (e) {
     /* Ignore transient storage/permission errors during early startup */
   }
@@ -80,6 +91,13 @@ async function restoreSpoofState() {
 const initPromise = restoreSpoofState();
 chrome.runtime.onInstalled.addListener(restoreSpoofState);
 chrome.runtime.onStartup.addListener(restoreSpoofState);
+
+if (chrome.action && chrome.action.onClicked) {
+  chrome.action.onClicked.addListener(tab => {
+    if (!tab || !tab.id || !chrome.tabs || !chrome.tabs.sendMessage) return;
+    chrome.tabs.sendMessage(tab.id, { action: "reopenPanel" }).catch(() => {});
+  });
+}
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || !msg.action) return false;
@@ -107,8 +125,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 
   if (msg.action === "getState") {
     initPromise
-      .then(() => chrome.storage.local.get("spoofEnabled"))
-      .then(({ spoofEnabled }) => sendResponse({ ok: true, spoofEnabled: Boolean(spoofEnabled) }))
+      .then(async () => {
+        const saved = await chrome.storage.local.get(["spoofEnabled", "spoofEnabledAt"]);
+        if (await isSpoofExpired(saved)) {
+          await applySpoof(false);
+          return false;
+        }
+        return Boolean(saved && saved.spoofEnabled);
+      })
+      .then(spoofEnabled => sendResponse({ ok: true, spoofEnabled }))
       .catch(() => sendResponse({ ok: true, spoofEnabled: false }));
     return true;
   }
