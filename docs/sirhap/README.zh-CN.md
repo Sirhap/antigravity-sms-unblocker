@@ -1,8 +1,8 @@
 # Antigravity SMS Unblocker · 简体中文对照
 
-按上游 [英文 README](https://github.com/ultimate168/antigravity-sms-unblocker/blob/5cf995bf43e0614a6ab2bf78049d8213feb06f3e/README.md) 的 **v2.0.1** 内容整理。各节并排提供英文和简体中文，越南语按钮保留原文，方便在扩展界面中查找。另可查看[上游越南语 README](https://github.com/ultimate168/antigravity-sms-unblocker/blob/5cf995bf43e0614a6ab2bf78049d8213feb06f3e/README.vi.md)。
+按上游 [英文 README](https://github.com/ultimate168/antigravity-sms-unblocker/blob/5cf995bf43e0614a6ab2bf78049d8213feb06f3e/README.md) 的 **v2.0.1** 内容整理。各节并排提供英文和简体中文。Fork 的中文安装包内置简体中文界面，使用步骤同时列出上游越南语按钮，方便对照。另可查看[上游越南语 README](https://github.com/ultimate168/antigravity-sms-unblocker/blob/5cf995bf43e0614a6ab2bf78049d8213feb06f3e/README.vi.md)。
 
-Based on the upstream English README for **v2.0.1**. The tables pair English with Simplified Chinese and retain the original Vietnamese button labels where relevant.
+Based on the upstream English README for **v2.0.1**. The tables pair English with Simplified Chinese and show the original Vietnamese labels alongside the Chinese ones where relevant. The fork provides a release ZIP with a Simplified Chinese interface.
 
 ## 项目简介 / Overview
 
@@ -25,12 +25,14 @@ Based on the upstream English README for **v2.0.1**. The tables pair English wit
 
 | English | 简体中文 |
 | --- | --- |
-| **Release ZIP.** Download the extension ZIP from [upstream Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases) and extract it to a folder you can keep. | **发行版 ZIP。** 从[上游 Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases) 下载扩展 ZIP，并解压到一个长期保留的目录。 |
-| **Git clone.** Clone this fork with the command below and use the cloned directory. | **克隆仓库。** 用下方命令克隆此 Fork，然后使用克隆得到的目录。 |
+| **Release ZIP.** Download the Simplified Chinese ZIP from [the fork’s Releases](https://github.com/Sirhap/antigravity-sms-unblocker/releases/latest) and extract it to a folder you can keep. | **发行版 ZIP。** 从 [Fork 的 Releases](https://github.com/Sirhap/antigravity-sms-unblocker/releases/latest) 下载简体中文安装包，并解压到一个长期保留的目录。 |
+| **Git clone.** Clone the fork and build the Chinese UI into a new output directory with the commands below. | **克隆构建。** 用下方命令克隆此 Fork，再构建到一个新的目录。 |
 | In Chrome, Edge, or Brave, open the extensions page, enable **Developer mode**, then choose **Load unpacked** and select the directory containing `manifest.json`. | 在 Chrome、Edge 或 Brave 中打开扩展管理页，开启**开发者模式**，点击**加载已解压的扩展程序**，选择包含 `manifest.json` 的目录。 |
 
 ```bash
 git clone https://github.com/Sirhap/antigravity-sms-unblocker.git
+cd antigravity-sms-unblocker
+node tools/sirhap/build-zh-cn.mjs ./dist-zh-CN
 ```
 
 Chrome · `chrome://extensions/`　 Edge · `edge://extensions/`　 Brave · `brave://extensions/`
@@ -44,10 +46,10 @@ Chrome · `chrome://extensions/`　 Edge · `edge://extensions/`　 Brave · `br
 | English | 简体中文 |
 | --- | --- |
 | 1. Sign in to your Google account and open [Google Cloud Console](https://console.cloud.google.com/). | 1. 在浏览器登录 Google 账号并打开 [Google Cloud Console](https://console.cloud.google.com/)。 |
-| 2. Select **`1. Mở Cloud Shell & Verify`** on the floating panel, or open Cloud Shell with **`[>_]`** at the top right and choose **Verify**. | 2. 点击悬浮面板上的 **`1. Mở Cloud Shell & Verify`**（打开 Cloud Shell 并验证），也可点击右上角的 **`[>_]`** 打开 Cloud Shell，再点击 **Verify**（验证）。 |
-| 3. Wait for the QR code and select **`⚡ Hạ cấp sang SMS 6 số`**. If automatic scanning fails, paste the `g.co/verify/...` link into the manual input field. | 3. 等待二维码出现，点击 **`⚡ Hạ cấp sang SMS 6 số`**（切换到六位短信验证码）。自动扫描失败时，可将 `g.co/verify/...` 链接粘贴到手动输入框。 |
-| 4. Select **Text message (SMS)** or use **`⚡ Chọn nhanh SMS & Tiếp tục`** on the panel. Enter your phone number and submit the six-digit code Google sends. | 4. 选择 **Text message (SMS)**（短信），也可点击 **`⚡ Chọn nhanh SMS & Tiếp tục`**（快速选择短信并继续）。输入手机号，再提交 Google 发来的六位验证码。 |
-| 5. If the verification tab is still open, select **`Khôi phục UA gốc (Desktop)`**, then return to Antigravity or the original tool to sign in again. | 5. 如果验证页仍然开着，点击 **`Khôi phục UA gốc (Desktop)`**（恢复原桌面浏览器标识），再回到 Antigravity 或原先使用的工具重新登录。 |
+| 2. Select **`1. Mở Cloud Shell & Verify`** on the floating panel, or open Cloud Shell with **`[>_]`** at the top right and choose **Verify**. | 2. 点击悬浮面板上的 **1. 打开 Cloud Shell 并验证**（上游：`1. Mở Cloud Shell & Verify`），也可点击右上角的 **`[>_]`** 打开 Cloud Shell，再点击 **Verify**（验证）。 |
+| 3. Wait for the QR code and select **`⚡ Hạ cấp sang SMS 6 số`**. If automatic scanning fails, paste the `g.co/verify/...` link into the manual input field. | 3. 等待二维码出现，点击 **⚡ 切换到六位短信验证码**（上游：`⚡ Hạ cấp sang SMS 6 số`）。自动扫描失败时，可将 `g.co/verify/...` 链接粘贴到手动输入框。 |
+| 4. Select **Text message (SMS)** or use **`⚡ Chọn nhanh SMS & Tiếp tục`** on the panel. Enter your phone number and submit the six-digit code Google sends. | 4. 选择 **Text message (SMS)**（短信），也可点击 **⚡ 选择短信并继续**（上游：`⚡ Chọn nhanh SMS & Tiếp tục`）。输入手机号，再提交 Google 发来的六位验证码。 |
+| 5. If the verification tab is still open, select **`Khôi phục UA gốc (Desktop)`**, then return to Antigravity or the original tool to sign in again. | 5. 如果验证页仍然开着，点击 **恢复原始浏览器标识**（上游：`Khôi phục UA gốc (Desktop)`），再回到 Antigravity 或原先使用的工具重新登录。 |
 
 如果 Google 已在 **Scan QR code**（扫描二维码）下方显示 **Verify your phone number**（验证你的手机号），可以直接选它。 / If Google already offers **Verify your phone number** below **Scan QR code**, you can select it directly.
 
@@ -58,7 +60,7 @@ Chrome · `chrome://extensions/`　 Edge · `edge://extensions/`　 Brave · `br
 | English | 简体中文 |
 | --- | --- |
 | According to upstream, the extension is open source, uses readable JavaScript, and sends requests only to official Google domains, without telemetry or third-party servers. | 上游文档说明，扩展开源，使用可读的 JavaScript，网络请求只发往 Google 官方域名，没有遥测或第三方服务器。 |
-| When using a release ZIP, download it from [upstream Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases) and compare its SHA-256 checksum with the published value. | 使用发行版 ZIP 时，从[上游 Releases](https://github.com/ultimate168/antigravity-sms-unblocker/releases) 下载，并对照发布方给出的 SHA-256 校验值。 |
+| Download the Chinese ZIP and its SHA-256 checksum from [the fork’s Releases](https://github.com/Sirhap/antigravity-sms-unblocker/releases/latest) and verify the download. | 从 [Fork 的 Releases](https://github.com/Sirhap/antigravity-sms-unblocker/releases/latest) 下载中文 ZIP 和 SHA-256 校验文件，并核对下载内容。 |
 
 ## 测试 / Testing
 
